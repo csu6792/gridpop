@@ -274,7 +274,7 @@ function place(slot,r,c){
     popText('+'+(pts+sh.n),cx,cy,false,L+combo);
     const word=perfect?'全清！':(PRAISE[Math.min(L,5)]||'');
     if(word)praise(word);if(combo>=2)cbadge();
-    chord(L,combo);boom(L+combo);buzz(L>1?[20,30,40]:25);
+    chord(L,combo);boom(L+combo);cheer(L+(combo>=2?combo-1:0),perfect);buzz(L>1?[20,30,40]:25);
     setTimeout(()=>{hit.forEach(i=>clearing.delete(i));render()},700);
   }else{since++;if(since>=3)combo=0;popText('+'+sh.n,cx,cy,true)}
   score+=gain;if(score>best)best=score;
@@ -345,7 +345,8 @@ function gameOver(){
 // ---------- 音效 / 震動 ----------
 let actx=null,soundOn=true;
 try{soundOn=localStorage.getItem('gridpop-sound')!=='0'}catch(e){}
-function initAudio(){if(actx||!soundOn)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function initAudio(){if(actx||!soundOn)return;try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume();loadVoices()}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function tone(f,d,type='sine',v=.12,delay=0){if(!soundOn||!actx)return;try{const t=actx.currentTime+delay,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 // ===== 擬真音效引擎：濾波噪音 + 物理共振 + 非諧波鈴聲 + 殘響 =====
 let bus=null,nz=null,pk=null,shp=null;
@@ -420,6 +421,22 @@ function boom(p){if(!A())return;try{const t=actx.currentTime,v=Math.min(1,.55+p*
 function overSnd(){if(!A())return;try{const t=actx.currentTime;
   ping(t,90,{dur:.9,vol:.9,f2:35,wet:.2});nbst(t,{dur:1.2,type:'lowpass',f:800,f2:80,vol:.6,buf:pk,wet:.3});
   [392,330,262].forEach((f,i)=>bell(t+.25+i*.28,f,.1,1,0))}catch(e){}}
+// 人聲喝采：使用裝置內建語音合成（不需音檔）
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/(Samantha|Google|Aria|Jenny|Zira|Female)/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs[0]||null}catch(e){}}
+try{if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
+const VNAMES=['good','great','excellent','amazing','unbelievable','perfect'],vbuf={};let vsrc=null,vloaded=false;
+function loadVoices(){if(vloaded||!actx)return;vloaded=true;
+  VNAMES.forEach(n=>{fetch('voice/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(ab=>actx.decodeAudioData(ab)).then(b=>{vbuf[n]=b}).catch(()=>{})})}
+function playVoice(n){const b=vbuf[n];if(!b||!A())return false;
+  try{if(vsrc){try{vsrc.stop()}catch(e){}}const sr=actx.createBufferSource();sr.buffer=b;const g=actx.createGain();g.gain.value=1.5;sr.connect(g);outTo(g,0,.06);sr.start(actx.currentTime+.1);vsrc=sr;return true}catch(e){return false}}
+function cheer(lv,perfect){
+  if(!soundOn)return;
+  const k=perfect?5:Math.min(Math.max(lv,1),5)-1;
+  if(playVoice(VNAMES[k]))return;
+  if(!('speechSynthesis' in window))return;
+  const w=perfect?'Perfect!':['Good!','Great!','Excellent!','Amazing!','Unbelievable!'][k];
+  setTimeout(()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';if(voice)u.voice=voice;u.rate=1.1;u.pitch=1.15+Math.min(lv,5)*.05;u.volume=1;speechSynthesis.speak(u)}catch(e){}},140)}
 function chimeSnd(){if(!A())return;try{bell(actx.currentTime,880,.14,.6)}catch(e){}}
 function chord(L,cb){if(!A())return;try{const t=actx.currentTime,base=523.25*Math.pow(2,Math.min(cb-1,7)/12);[0,4,7,12,16].slice(0,Math.min(2+L,5)).forEach((st,i)=>bell(t+i*.07,base*Math.pow(2,st/12),.1,.9,(i-2)*.25))}catch(e){}}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}

@@ -1,5 +1,5 @@
 // 版本號：每次部署新版前，改這個字串就會觸發「有新版本」提示
-const CACHE_NAME = 'gridpop-v1.1.10';
+const CACHE_NAME = 'gridpop-v1.1.11';
 
 const ASSETS_TO_CACHE = [
   './',

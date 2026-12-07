@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>格格消 GridPop</title>
-<meta name="theme-color" content="#16213e">
+<meta name="theme-color" content="#102d25">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -153,12 +153,89 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 </div>
 <canvas id="pfx"></canvas><div id="flash"></div>
+
+<style id="forest-reference-skin">
+:root{
+  --bg1:#081c19;--bg2:#174438;--board:#102b25;--cellbg:#1b4037;
+  --text:#f5f3df;--muted:#a9c9b8;--accent:#e8c35d;
+}
+body{
+  background:
+    radial-gradient(110% 62% at 50% -5%,rgba(75,151,112,.48),transparent 68%),
+    radial-gradient(70% 55% at 50% 110%,rgba(18,79,61,.5),transparent 72%),
+    linear-gradient(160deg,#173f34 0%,#0b211d 55%,#071713 100%);
+}
+#app{gap:11px}
+#top{padding:5px 2px}
+.best{color:#f0cc62;text-shadow:0 2px 12px rgba(232,195,93,.22)}
+.best svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+#score{
+  background:linear-gradient(180deg,#fff8c9 0%,#f2d96d 26%,#e6b948 52%,#fff0a7 76%,#b9e8c5 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px rgba(255,246,190,.2);
+  filter:drop-shadow(0 3px 0 rgba(3,24,18,.7)) drop-shadow(0 0 13px rgba(236,204,101,.18));
+}
+.ibtn{
+  background:linear-gradient(145deg,rgba(130,190,153,.24),rgba(18,58,47,.7));
+  box-shadow:inset 0 1px 0 rgba(230,255,234,.2),0 3px 8px rgba(0,0,0,.2);
+  border:1px solid rgba(210,239,207,.12);
+}
+#btnInstall{background:linear-gradient(#f5dc83,#d9ae45);color:#3b3216}
+#board{
+  background:linear-gradient(145deg,#153b31,#0b211d);
+  border-radius:17px;
+  box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 0 0 2px rgba(181,226,185,.13),
+             inset 0 4px 12px rgba(0,0,0,.2),0 0 var(--gw,0px) calc(var(--gw,0px)*.15) var(--gc,transparent);
+}
+.cell{background:linear-gradient(145deg,#214b40,#183b32);box-shadow:inset 0 1px 2px rgba(211,244,214,.04),inset 0 -2px 3px rgba(0,0,0,.12)}
+.cell.filled,.blk{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--b) 82%,white),var(--b) 58%,color-mix(in srgb,var(--b) 82%,black));
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.43),inset 2px 0 0 rgba(255,255,255,.15),
+             inset 0 -4px 0 rgba(0,0,0,.2),0 3px 5px rgba(0,0,0,.2);
+}
+.cell.ghost{box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 0 13px var(--b)}
+.cell.hint{box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 0 18px var(--h)}
+#tray{padding-top:2px}
+.slot .piece{filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.float{filter:drop-shadow(0 12px 15px rgba(0,0,0,.48))}
+#combo{color:#b5d3c0;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#combo b{color:#f1d36c;text-shadow:0 2px 0 #59451b,0 0 12px rgba(241,211,108,.3)}
+.pts{
+  color:#fff6c8;text-shadow:0 2px 0 #375a42,0 0 12px rgba(243,218,125,.65);
+}
+.praise{
+  color:#f7e18b;-webkit-text-stroke:2px #416b4c;
+  text-shadow:0 4px 0 #274b35,0 0 16px rgba(255,230,135,.65);
+}
+.beam{box-shadow:0 0 22px 8px rgba(220,255,217,.75);background:linear-gradient(90deg,transparent,#fff8c9 18%,#dffff0 82%,transparent)}
+.beam.v{background:linear-gradient(180deg,transparent,#fff8c9 18%,#dffff0 82%,transparent)}
+.ring{border-color:#f8e49a;box-shadow:0 0 14px rgba(248,228,154,.5)}
+.shock{border-color:rgba(194,244,207,.78)}
+.spark{box-shadow:0 0 7px var(--b)}
+.card{
+  background:linear-gradient(155deg,#285b47,#153a30 58%,#102b24);
+  border:1px solid rgba(207,237,190,.18);
+  box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.card p{color:#bfd8c4}
+.newbest{background:linear-gradient(#f8e69a,#dfb94d);color:#443817}
+.pbtn{
+  background:linear-gradient(#9bdc91,#51b978);color:#123b27;
+  box-shadow:0 4px 0 #286b49,inset 0 1px 0 rgba(255,255,255,.45);
+}
+.pbtn:active{box-shadow:0 1px 0 #286b49}
+.sbtn{background:rgba(224,245,218,.12);color:#e6f2df}
+.utoast{background:linear-gradient(155deg,#285b47,#153a30);border:1px solid rgba(207,237,190,.18)}
+.utoast button{background:linear-gradient(#9bdc91,#51b978);color:#123b27;box-shadow:0 3px 0 #286b49}
+#flash{background:radial-gradient(circle at 50% 45%,rgba(255,250,217,.9),rgba(255,255,255,0) 70%)}
+</style>
+
 <script>
 (()=>{
 'use strict';
 const clearDelay=new Map();
 const N=8;
-const COL=['#ff5a5f','#ff9f1c','#ffd23f','#3ddc84','#2ec4f1','#4d7cfe','#b86bff','#ff6fb5'];
+const COL=['#38c8b2','#f2edcf','#e7b94b','#79bd70','#2f9f91','#f5d979','#a6d18a','#d9e6bd'];
 // 形狀定義與出現權重
 const DEFS=[
  [['#'],.7],[['##'],1],[['#','#'],1],[['###'],1],[['#','#','#'],1],
@@ -249,7 +326,7 @@ function setScore(){
   const from=shown,to=score,t0=performance.now();if(from===to){scoreEl.textContent=to;return}
   scoreEl.classList.remove('bump');void scoreEl.offsetWidth;scoreEl.classList.add('bump');
   const step=t=>{const k=Math.min(1,(t-t0)/400);shown=Math.round(from+(to-from)*k);scoreEl.textContent=shown;if(k<1&&shown!==score)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function setCombo(){comboEl.innerHTML=combo>=2?`連擊 <b>×${combo}</b> · 剩 ${3-since} 手`:'';boardEl.style.setProperty('--gw',combo>=2?Math.min(70,combo*14)+'px':'0px');boardEl.style.setProperty('--gc',combo>=4?'#ff6fb5':'#ffd23f')}
+function setCombo(){comboEl.innerHTML=combo>=2?`連擊 <b>×${combo}</b> · 剩 ${3-since} 手`:'';boardEl.style.setProperty('--gw',combo>=2?Math.min(70,combo*14)+'px':'0px');boardEl.style.setProperty('--gc',combo>=4?'#e7b94b':'#55c7a4')}
 
 // ---------- 拖曳 ----------
 let drag=null;
@@ -523,7 +600,7 @@ function nopeSnd(){if(!A())return;try{const t=actx.currentTime;thud(t,.8,105);th
 function refillSnd(){if(!A())return;try{const t=actx.currentTime;
   [0,1,2].forEach(i=>{const d=t+i*.09;swoosh(d,{dur:.13,f1:900,f2:2600,vol:.35,pan:[-.5+i*.5,-.3+i*.5]});thud(d+.1,.35,230-i*15)})}catch(e){}}
 // 消除：重擊 + 爆裂 + 玻璃碎片
-function boom(p){if(!A())return;try{const t=actx.currentTime,v=Math.min(1,.55+p*.08);
+function boom(p){if(!A())return;try{const t=actx.currentTime,v=Math.min(.82,.44+p*.055);
   const hit=(t0,k)=>{
     ping(t0,110,{dur:.55,vol:v*k,f2:32,wet:.12,a:.004});
     ping(t0,170,{dur:.3,vol:.45*v*k,f2:55,type:'triangle',shape:true,wet:.1});

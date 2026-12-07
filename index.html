@@ -65,12 +65,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #fx{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}
 .pts{position:absolute;font-weight:900;font-size:26px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:rise .95s cubic-bezier(.2,1.2,.4,1) forwards;white-space:nowrap}
 @keyframes rise{0%{opacity:0;transform:translate(-50%,-20%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-170%) scale(1)}}
-.praise{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-weight:900;font-size:40px;white-space:nowrap;color:var(--accent);-webkit-text-stroke:2px #5a3a00;text-shadow:0 4px 0 #5a3a00;animation:praise 1.15s cubic-bezier(.2,1.3,.4,1) forwards}
-.praise small{display:block;text-align:center;font-size:22px;color:#fff;-webkit-text-stroke:1px #233;text-shadow:0 2px 0 #233}
+.praise{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:40px;white-space:nowrap;color:var(--accent);-webkit-text-stroke:2px #5a3a00;text-shadow:0 4px 0 #5a3a00;animation:praise 1.15s cubic-bezier(.2,1.3,.4,1) forwards;pointer-events:none}
 @keyframes praise{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.22)}28%{transform:translate(-50%,-50%) scale(.96)}40%{transform:translate(-50%,-50%) scale(1.05)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
 .spark{position:absolute;width:8px;height:8px;border-radius:2px;background:var(--b);animation:spark .65s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(220deg) scale(.15);opacity:0}}
-.cbadge{position:absolute;left:50%;top:60%;z-index:6;pointer-events:none;text-align:center;font-style:italic;font-weight:900;line-height:.95;transform:translate(-50%,-50%) rotate(-7deg);animation:cslam 1.3s cubic-bezier(.2,1.5,.4,1) forwards}
+.cbadge{position:absolute;z-index:6;pointer-events:none;text-align:center;font-style:italic;font-weight:900;line-height:.95;transform:translate(-50%,-50%) rotate(-7deg);animation:cslam 1.3s cubic-bezier(.2,1.5,.4,1) forwards}
 .cbadge .cl{display:block;font-size:22px;letter-spacing:8px;margin-right:-8px;color:#fff;-webkit-text-stroke:5px #3a1500;paint-order:stroke fill;text-shadow:0 4px 0 #3a1500}
 .cbadge .cn{display:block;font-size:var(--fs,80px);padding:0 .1em;background:linear-gradient(#fffbc0,var(--c1) 45%,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:6px #4a1d00;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #4a1d00) drop-shadow(0 0 18px var(--c2))}
 .cbadge::before{content:"";position:absolute;left:50%;top:50%;width:230%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.28) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 1.3s linear forwards}
@@ -95,8 +94,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .slot .piece{transition:opacity .15s,transform .15s}
 .slot.dragging .piece{opacity:0}
 .slot.nofit .piece{opacity:.3;filter:grayscale(.7)}
-.slot.enter .piece{animation:enter .3s ease-out backwards}
-@keyframes enter{from{transform:scale(0) rotate(-20deg)}}
+.slot.enter .piece{animation:enter .45s cubic-bezier(.2,1.45,.4,1) backwards}
+@keyframes enter{
+  0%{transform:scale(0) rotate(-30deg) translateY(22px);opacity:0}
+  55%{transform:scale(1.14) rotate(5deg) translateY(-4px);opacity:1}
+  78%{transform:scale(.93) rotate(-2deg) translateY(0)}
+  100%{transform:scale(1) rotate(0) translateY(0);opacity:1}
+}
 .piece{position:relative}
 .float{position:fixed;left:0;top:0;z-index:50;pointer-events:none;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45));transform-origin:center;transition:filter .12s}
 .float.snapping{filter:drop-shadow(0 8px 10px rgba(0,0,0,.35)) drop-shadow(0 0 14px var(--b))}
@@ -233,14 +237,19 @@ function render(pop){
 function renderTray(anim){
   trayEl.innerHTML='';
   tray.forEach((p,i)=>{const s=document.createElement('div');s.className='slot'+(anim?' enter':'');s.dataset.i=i;
-    if(p){s.appendChild(buildPiece(SH[p.s],p.k,mini,miniCell));if(!fits(grid,SH[p.s]))s.classList.add('nofit');if(anim)s.querySelector('.piece').style.animationDelay=i*70+'ms'}
+    if(p){
+      s.appendChild(buildPiece(SH[p.s],p.k,mini,miniCell));
+      if(!fits(grid,SH[p.s]))s.classList.add('nofit');
+      // 三塊依序彈出，間隔拉開一點更有節奏
+      if(anim)s.querySelector('.piece').style.animationDelay=(i*95)+'ms';
+    }
     s.addEventListener('pointerdown',onDown);trayEl.appendChild(s)})}
 function setScore(){
   bestEl.textContent=best;
   const from=shown,to=score,t0=performance.now();if(from===to){scoreEl.textContent=to;return}
   scoreEl.classList.remove('bump');void scoreEl.offsetWidth;scoreEl.classList.add('bump');
   const step=t=>{const k=Math.min(1,(t-t0)/400);shown=Math.round(from+(to-from)*k);scoreEl.textContent=shown;if(k<1&&shown!==score)requestAnimationFrame(step)};requestAnimationFrame(step)}
-function setCombo(){comboEl.innerHTML=combo>=2?`🔥 連擊 <b>×${combo}</b> · 剩 ${3-since} 手`:'';boardEl.style.setProperty('--gw',combo>=2?Math.min(70,combo*14)+'px':'0px');boardEl.style.setProperty('--gc',combo>=4?'#ff6fb5':'#ffd23f')}
+function setCombo(){comboEl.innerHTML=combo>=2?`連擊 <b>×${combo}</b> · 剩 ${3-since} 手`:'';boardEl.style.setProperty('--gw',combo>=2?Math.min(70,combo*14)+'px':'0px');boardEl.style.setProperty('--gc',combo>=4?'#ff6fb5':'#ffd23f')}
 
 // ---------- 拖曳 ----------
 let drag=null;
@@ -305,7 +314,7 @@ function place(slot,r,c){
     clearFx(lines,hit,L,cx,cy);
     popText('+'+(pts+sh.n),cx,cy,false,L+combo);
     const word=perfect?'全清！':(PRAISE[Math.min(L,5)]||'');
-    if(word)praise(word);if(combo>=2)cbadge();
+    if(word)praise(word,cx,cy);if(combo>=2)cbadge(cx,cy);
     chord(L,combo);boom(L+combo);cheer(L+(combo>=2?combo-1:0),perfect);
     // 震動模式隨消除規模升級
     if(L>=4||combo>=5)buzz([25,40,25,40,30]);
@@ -419,15 +428,31 @@ function confetti(){for(let k=0;k<10;k++)setTimeout(()=>{for(let i=0;i<16;i++)em
 
 // ---------- 特效 ----------
 function popText(t,x,y,small,big){const d=document.createElement('div');d.className='pts';d.textContent=t;const bw=boardEl.clientWidth;d.style.left=Math.max(60,Math.min(bw-60,x))+'px';d.style.top=Math.max(24,y)+'px';if(small)d.style.fontSize='18px';else if(big)d.style.fontSize=Math.min(54,24+big*5)+'px';fx.appendChild(d);setTimeout(()=>d.remove(),950)}
-function cbadge(){
+function cbadge(x,y){
   fx.querySelectorAll('.cbadge').forEach(n=>n.remove());
   const T=combo>=9?['#d6fbff','#2ec4f1','#b86bff']:combo>=6?['#ffd6ec','#ff6fb5','#b86bff']:combo>=4?['#ffe08a','#ff9f1c','#ff3b3b']:['#fffbc0','#ffd23f','#ff8a00'];
   const d=document.createElement('div');d.className='cbadge';
   d.style.setProperty('--fs',Math.min(120,62+combo*7)+'px');
-  [d.style.cssText]=[d.style.cssText+`--c1:${T[1]};--c2:${T[2]};`];
-  d.innerHTML=`<span class="cl">COMBO</span><span class="cn">×${combo}</span>`;
+  d.style.setProperty('--c1',T[1]);
+  d.style.setProperty('--c2',T[2]);
+  const bw=boardEl.clientWidth,bh=boardEl.clientHeight;
+  const px=Math.max(40,Math.min(bw-40,x??bw/2));
+  const py=Math.max(50,Math.min(bh-40,y??bh*.55));
+  d.style.left=px+'px';
+  d.style.top=py+'px';
+  d.innerHTML='<span class="cl">COMBO</span><span class="cn">×'+combo+'</span>';
   fx.appendChild(d);setTimeout(()=>d.remove(),1300)}
-function praise(t,sub){fx.querySelectorAll('.praise').forEach(n=>n.remove());const d=document.createElement('div');d.className='praise';d.style.top='34%';d.style.fontSize=Math.min(60,38+combo*3)+'px';d.innerHTML=t+(sub?`<small>${sub}</small>`:'');fx.appendChild(d);setTimeout(()=>d.remove(),1150)}
+function praise(t,x,y){
+  fx.querySelectorAll('.praise').forEach(n=>n.remove());
+  const d=document.createElement('div');d.className='praise';
+  d.style.fontSize=Math.min(60,38+combo*3)+'px';
+  const bw=boardEl.clientWidth,bh=boardEl.clientHeight;
+  const px=Math.max(50,Math.min(bw-50,x??bw/2));
+  const py=Math.max(40,Math.min(bh-60,(y??bh*.4)-pitch*0.8));
+  d.style.left=px+'px';
+  d.style.top=py+'px';
+  d.textContent=t;
+  fx.appendChild(d);setTimeout(()=>d.remove(),1150)}
 function sparks(set){let n=0;set.forEach(i=>{if(n++%2)return;const r=i/N|0,c=i%N;for(let k=0;k<2;k++){const s=document.createElement('div');s.className='spark';s.style.setProperty('--b',COL[clearing.get(i)]);s.style.left=PAD+c*pitch+cell/2+'px';s.style.top=PAD+r*pitch+cell/2+'px';const a=Math.random()*Math.PI*2,dist=pitch*(1+Math.random()*1.5);s.style.setProperty('--dx',Math.cos(a)*dist+'px');s.style.setProperty('--dy',Math.sin(a)*dist+'px');fx.appendChild(s);setTimeout(()=>s.remove(),620)}})}
 function gameOver(){
   boardEl.classList.add('dead');shake(22,600);grid.forEach((v,i)=>{if(v>=0){const [x,y]=bpos(PAD+(i%N)*pitch+cell/2,PAD+(i/N|0)*pitch+cell/2);emit(x,y,COL[v],1,{v:2,g:.45,s:8,life:70})}});overSnd();buzz([40,60,80]);
@@ -551,7 +576,7 @@ $('btnInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{awai
 function showUpdate(worker){
   if($('utoast'))return;
   const t=document.createElement('div');t.id='utoast';t.className='utoast';
-  t.innerHTML='<span>🎉 有新版本</span><button id="uGo">立即更新</button><button class="later" id="uLater">稍後</button>';
+  t.innerHTML='<span>有新版本</span><button id="uGo">立即更新</button><button class="later" id="uLater">稍後</button>';
   document.body.appendChild(t);
   $('uGo').onclick=()=>{$('uGo').textContent='更新中…';worker.postMessage('SKIP_WAITING')};
   $('uLater').onclick=()=>t.remove();

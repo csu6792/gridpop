@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
 
-/* 穩定方塊繪製：避免多層 CSS 覆蓋造成落子後顯示異常 */
+/* 穩定方塊繪製：經典改為左版簡易立體斜角 */
 .cell {
   position: absolute !important;
   box-sizing: border-box !important;
@@ -31,17 +31,13 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   position: absolute !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
-  background:
-    linear-gradient(145deg, rgba(255,255,255,.48) 0%, rgba(255,255,255,.12) 34%, transparent 58%),
-    linear-gradient(180deg, rgba(255,255,255,.16) 0%, transparent 42%, rgba(0,0,0,.22) 100%),
-    var(--b) !important;
-  border: 1px solid rgba(255,255,255,.28) !important;
+  background: var(--b) !important;
+  border: none !important;
   box-shadow:
-    inset 0 2px 0 rgba(255,255,255,.52),
-    inset 2px 0 0 rgba(255,255,255,.18),
-    inset 0 -4px 0 rgba(0,0,0,.24),
-    0 2px 3px rgba(0,0,0,.22) !important;
-  filter: none;
+    inset 0 calc(var(--s) * .11) 0 rgba(255,255,255,.38),
+    inset 0 calc(var(--s) * -.11) 0 rgba(0,0,0,.22),
+    inset calc(var(--s) * .07) 0 0 rgba(255,255,255,.12) !important;
+  filter: none !important;
 }
 .cell.filled::before, .blk::before,
 .cell.filled::after, .blk::after {
@@ -49,10 +45,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 }
 .cell.ghost {
   position: absolute !important;
-  opacity: .58 !important;
-  filter: brightness(1.18) !important;
+  background: var(--b) !important;
+  opacity: .42 !important;
+  filter: none !important;
+  box-shadow:
+    inset 0 calc(var(--s) * .11) 0 rgba(255,255,255,.38),
+    inset 0 calc(var(--s) * -.11) 0 rgba(0,0,0,.22),
+    inset calc(var(--s) * .07) 0 0 rgba(255,255,255,.12) !important;
 }
-.cell.hint { opacity: 1 !important; }
+.cell.hint {
+  opacity: 1 !important;
+  filter: brightness(1.15) !important;
+  box-shadow:
+    inset 0 calc(var(--s) * .11) 0 rgba(255,255,255,.45),
+    0 0 calc(var(--s) * .35) var(--h) !important;
+}
 .cell.pop { animation: stable-land .18s ease-out !important; }
 @keyframes stable-land {
   0% { transform: scale(.94); }
@@ -221,21 +228,116 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(72,156,220,.28),transpare
 .skin-preview{width:58px;height:58px;flex:0 0 58px;display:grid;grid-template-columns:repeat(2,22px);grid-template-rows:repeat(2,22px);gap:3px;align-content:center;justify-content:center}
 .skin-preview i{display:block;border-radius:5px;background:linear-gradient(145deg,#fff9,transparent 38%),#00cfe8;box-shadow:inset 0 2px 0 #fff8,inset 0 -3px 0 #0004,0 3px 6px #0006}
 .classic-preview i:nth-child(2){background:#f0e000}.classic-preview i:nth-child(3){background:#a000f0}.classic-preview i:nth-child(4){background:#00d840}
-.animated-preview i{background:linear-gradient(135deg,#00eaff,#8b35ff,#ff4fd8,#00f0a0);background-size:260% 260%;animation:aurora-flow 2.2s linear infinite;box-shadow:0 0 10px #54eaff,inset 0 2px 0 #fff}
+.animated-preview i{
+  background:linear-gradient(125deg,#5ef0ff 0%,#7b6bff 35%,#ff6bcb 70%,#5ef0ff 100%);
+  background-size:220% 220%;
+  animation:aurora-flow 3.2s ease-in-out infinite;
+  box-shadow:0 0 8px rgba(100,220,255,.55),inset 0 2px 0 rgba(255,255,255,.55);
+}
+.ice-preview i{
+  border-radius:6px 6px 10px 10px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.15) 40%,transparent 70%),
+    linear-gradient(160deg,#ffb7d5,#ff8eb8 45%,#ff6b9d);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #e05a88,0 5px 8px rgba(0,0,0,.2);
+  animation:ice-melt-preview 2.4s ease-in-out infinite;
+}
+.ice-preview i:nth-child(2){background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.15) 40%,transparent 70%),linear-gradient(160deg,#b8f0e0,#7ed9c4 45%,#4ec4ad);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #3aab94,0 5px 8px rgba(0,0,0,.2)}
+.ice-preview i:nth-child(3){background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.15) 40%,transparent 70%),linear-gradient(160deg,#fff0c2,#ffd978 45%,#f0c040);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #d4a820,0 5px 8px rgba(0,0,0,.2)}
+.ice-preview i:nth-child(4){background:linear-gradient(180deg,rgba(255,255,255,.7) 0%,rgba(255,255,255,.15) 40%,transparent 70%),linear-gradient(160deg,#e8c9a8,#d4a574 45%,#b8884e);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #9a6f3a,0 5px 8px rgba(0,0,0,.2)}
+@keyframes ice-melt-preview{
+  0%,100%{transform:scaleY(1) translateY(0);border-radius:6px 6px 10px 10px}
+  50%{transform:scaleY(1.08) translateY(1px);border-radius:6px 6px 14px 14px}
+}
 .skin-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 .skin-info b{font-size:15px}.skin-info small{font-size:12px;color:var(--muted)}.skin-info strong{font-size:13px;color:#ffe17b}
 .skin-action{width:auto!important;min-width:72px;margin:0!important;padding:9px 10px!important;font-size:13px!important}
 .skin-message{min-height:20px;font-size:13px;color:#ffe17b;margin:8px 0}
-@keyframes aurora-flow{0%{background-position:0% 50%;filter:hue-rotate(0deg) brightness(1)}50%{background-position:100% 50%;filter:hue-rotate(80deg) brightness(1.35)}100%{background-position:0% 50%;filter:hue-rotate(180deg) brightness(1)}}
-html.skin-aurora .cell.filled,html.skin-aurora .blk{
-  background:linear-gradient(135deg,rgba(255,255,255,.65),transparent 34%),linear-gradient(120deg,#00eaff,#7654ff,#ff4fc8,#00e7a0,#00eaff)!important;
-  background-size:100% 100%,300% 300%!important;
-  animation:aurora-flow 3.4s ease-in-out infinite;
-  border:1px solid rgba(255,255,255,.72)!important;
-  box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #10103b66,0 0 9px #62eaffaa,0 4px 0 #332a77,0 7px 12px #0007!important;
+@keyframes aurora-flow{
+  0%{background-position:0% 40%;filter:hue-rotate(0deg) brightness(1.05)}
+  50%{background-position:100% 60%;filter:hue-rotate(55deg) brightness(1.18)}
+  100%{background-position:0% 40%;filter:hue-rotate(110deg) brightness(1.05)}
 }
-html.skin-aurora .cell.ghost{animation:aurora-flow 2s linear infinite,ghost-pulse 1s ease-in-out infinite alternate}
-@keyframes ghost-pulse{from{filter:brightness(1.1)}to{filter:brightness(1.55)}}
+html.skin-aurora .cell.filled,
+html.skin-aurora .blk{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 28%,transparent 55%),
+    linear-gradient(125deg,#5ef0ff 0%,#7b6bff 32%,#ff6bcb 68%,#4dffc2 100%) !important;
+  background-size:100% 100%, 240% 240% !important;
+  animation:aurora-flow 4.2s ease-in-out infinite !important;
+  border:1px solid rgba(255,255,255,.45) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.12) 0 rgba(255,255,255,.42),
+    inset 0 calc(var(--s)*-.11) 0 rgba(0,0,0,.28),
+    inset calc(var(--s)*.06) 0 0 rgba(255,255,255,.18),
+    0 0 10px rgba(110,230,255,.45),
+    0 3px 6px rgba(0,0,0,.25) !important;
+  filter:none !important;
+}
+html.skin-aurora .cell.ghost{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.4) 0%,transparent 45%),
+    linear-gradient(125deg,#5ef0ff 0%,#7b6bff 40%,#ff6bcb 100%) !important;
+  background-size:100% 100%, 240% 240% !important;
+  opacity:.55 !important;
+  animation:aurora-flow 3.6s ease-in-out infinite !important;
+  border:1px solid rgba(255,255,255,.35) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.1) 0 rgba(255,255,255,.3),
+    0 0 12px rgba(120,230,255,.4) !important;
+  filter:brightness(1.12) !important;
+}
+html.skin-aurora .cell.hint{
+  filter:brightness(1.25) saturate(1.15) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.11) 0 rgba(255,255,255,.5),
+    0 0 calc(var(--s)*.4) rgba(160,255,255,.7) !important;
+}
+
+/* 融化冰淇淋外觀 */
+@keyframes ice-melt{
+  0%,100%{
+    border-radius:calc(var(--s)*.22) calc(var(--s)*.22) calc(var(--s)*.32) calc(var(--s)*.32);
+    transform:scaleY(1);
+  }
+  50%{
+    border-radius:calc(var(--s)*.2) calc(var(--s)*.2) calc(var(--s)*.42) calc(var(--s)*.42);
+    transform:scaleY(1.04);
+  }
+}
+html.skin-icecream .cell.filled,
+html.skin-icecream .blk{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.22) 32%,transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--b) 70%, white) 0%, var(--b) 55%, color-mix(in srgb, var(--b) 75%, #5a2a1a) 100%) !important;
+  border:none !important;
+  border-radius:calc(var(--s)*.22) calc(var(--s)*.22) calc(var(--s)*.34) calc(var(--s)*.34) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.14) 0 rgba(255,255,255,.5),
+    inset 0 calc(var(--s)*-.08) 0 rgba(0,0,0,.18),
+    0 calc(var(--s)*.08) 0 color-mix(in srgb, var(--b) 55%, #3a1a10),
+    0 calc(var(--s)*.14) calc(var(--s)*.18) rgba(0,0,0,.22) !important;
+  animation:ice-melt 2.8s ease-in-out infinite !important;
+  filter:saturate(1.15) !important;
+}
+html.skin-icecream .cell.ghost{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.5) 0%,transparent 50%),
+    linear-gradient(165deg, color-mix(in srgb, var(--b) 75%, white), var(--b)) !important;
+  opacity:.5 !important;
+  border-radius:calc(var(--s)*.22) calc(var(--s)*.22) calc(var(--s)*.34) calc(var(--s)*.34) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.1) 0 rgba(255,255,255,.35),
+    0 0 10px color-mix(in srgb, var(--b) 50%, transparent) !important;
+  animation:none !important;
+  filter:brightness(1.1) !important;
+}
+html.skin-icecream .cell.hint{
+  filter:brightness(1.2) saturate(1.2) !important;
+  box-shadow:
+    inset 0 calc(var(--s)*.12) 0 rgba(255,255,255,.55),
+    0 0 calc(var(--s)*.35) var(--h) !important;
+}
 
 </style>
 
@@ -384,6 +486,11 @@ html.skin-aurora .cell.ghost{animation:aurora-flow 2s linear infinite,ghost-puls
     <div class="skin-info"><b>✨ 極光流光外觀</b><small>會流動變色、閃耀發光</small><strong>🪙 1,000</strong></div>
     <button class="pbtn skin-action" id="skinAnimated">購買</button>
   </div>
+  <div class="skin-option">
+    <div class="skin-preview ice-preview"><i></i><i></i><i></i><i></i></div>
+    <div class="skin-info"><b>🍦 融化冰淇淋</b><small>軟綿綿、會融化的方塊</small><strong>🪙 1,000</strong></div>
+    <button class="pbtn skin-action" id="skinIcecream">購買</button>
+  </div>
   <p id="skinMessage" class="skin-message" aria-live="polite"></p>
   <button class="sbtn" id="shopClose">關閉</button>
 </div></div>
@@ -500,14 +607,14 @@ const PRAISE=['','','不錯！','太棒了！','超神！','無法置信！'];
 
 const $=id=>document.getElementById(id);
 const boardEl=$('board'),fx=$('fx'),trayEl=$('tray'),scoreEl=$('score'),bestEl=$('best'),comboEl=$('combo');
-let grid,tray,score,best=0,combo,since,over,shown=0,coins=0,totalEarned=0,ownedAurora=false,activeSkin='classic';
+let grid,tray,score,best=0,combo,since,over,shown=0,coins=0,totalEarned=0,ownedAurora=false,ownedIcecream=false,activeSkin='classic';
 let pitch=40,cell=37,PAD=8,mini=20,miniCell=18;
 const cells=[];const clearing=new Map();
 const KEY='gridpop-v1';
 
 // ---------- 存檔 ----------
-function save(){try{localStorage.setItem(KEY,JSON.stringify({grid,tray,score,best,combo,since,over,coins,totalEarned,ownedAurora,activeSkin}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){best=d.best||0;coins=d.coins||0;totalEarned=d.totalEarned||0;ownedAurora=!!d.ownedAurora;activeSkin=(d.activeSkin==='aurora'&&ownedAurora)?'aurora':'classic';if(Array.isArray(d.grid)&&d.grid.length===N*N&&!d.over&&d.tray&&d.tray.some(Boolean)){grid=d.grid;tray=d.tray;score=d.score||0;combo=d.combo||0;since=d.since||0;over=false;return true}}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({grid,tray,score,best,combo,since,over,coins,totalEarned,ownedAurora,ownedIcecream,activeSkin}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){best=d.best||0;coins=d.coins||0;totalEarned=d.totalEarned||0;ownedAurora=!!d.ownedAurora;ownedIcecream=!!d.ownedIcecream;activeSkin=(d.activeSkin==='aurora'&&ownedAurora)?'aurora':(d.activeSkin==='icecream'&&ownedIcecream)?'icecream':'classic';if(Array.isArray(d.grid)&&d.grid.length===N*N&&!d.over&&d.tray&&d.tray.some(Boolean)){grid=d.grid;tray=d.tray;score=d.score||0;combo=d.combo||0;since=d.since||0;over=false;return true}}}catch(e){}return false}
 
 // ---------- 規則 ----------
 const idx=(r,c)=>r*N+c;
@@ -941,6 +1048,7 @@ function soundIcon(){$('btnSound').innerHTML=soundOn?ICON_ON:ICON_OFF}
 $('btnSound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('gridpop-sound',soundOn?'1':'0')}catch(e){}soundIcon();if(soundOn){initAudio();chimeSnd()}};
 function applySkin(){
   document.documentElement.classList.toggle('skin-aurora',activeSkin==='aurora');
+  document.documentElement.classList.toggle('skin-icecream',activeSkin==='icecream');
 }
 function refreshShop(){
   $('shopCoins').textContent=coins.toLocaleString('zh-TW');
@@ -948,7 +1056,16 @@ function refreshShop(){
   $('skinDefault').disabled=activeSkin==='classic';
   $('skinAnimated').textContent=ownedAurora?(activeSkin==='aurora'?'使用中':'裝備外觀'):'購買 1,000';
   $('skinAnimated').disabled=ownedAurora&&activeSkin==='aurora';
-  $('skinMessage').textContent=ownedAurora?'已解鎖極光流光外觀，可隨時切換。':'解鎖後永久擁有，可隨時切換回預設外觀。';
+  $('skinIcecream').textContent=ownedIcecream?(activeSkin==='icecream'?'使用中':'裝備外觀'):'購買 1,000';
+  $('skinIcecream').disabled=ownedIcecream&&activeSkin==='icecream';
+  let msg='解鎖後永久擁有，可隨時切換回預設外觀。';
+  if(ownedAurora||ownedIcecream){
+    const unlocked=[];
+    if(ownedAurora)unlocked.push('極光');
+    if(ownedIcecream)unlocked.push('冰淇淋');
+    msg='已解鎖：'+unlocked.join('、')+'。可隨時切換。';
+  }
+  $('skinMessage').textContent=msg;
 }
 function openShop(){
   refreshShop();
@@ -962,9 +1079,20 @@ $('skinDefault').onclick=()=>{
 $('skinAnimated').onclick=()=>{
   if(!ownedAurora){
     if(coins<1000){$('skinMessage').textContent='金幣不足，還差 '+(1000-coins).toLocaleString('zh-TW')+' 枚！';return;}
-    coins-=1000;ownedAurora=true;
+    coins-=1000;
+    totalEarned=Math.max(0,totalEarned-10000);
+    ownedAurora=true;
   }
   activeSkin='aurora';applySkin();save();refreshShop();
+};
+$('skinIcecream').onclick=()=>{
+  if(!ownedIcecream){
+    if(coins<1000){$('skinMessage').textContent='金幣不足，還差 '+(1000-coins).toLocaleString('zh-TW')+' 枚！';return;}
+    coins-=1000;
+    totalEarned=Math.max(0,totalEarned-10000);
+    ownedIcecream=true;
+  }
+  activeSkin='icecream';applySkin();save();refreshShop();
 };
 
 // ---------- 開局 ----------
@@ -996,13 +1124,6 @@ try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;location.reload()});
 }}catch(e){}
 
-
-function openShop(){
-  $('shopCoins').textContent=coins;
-  $('shop').hidden=false;
-}
-$('btnShop').onclick=()=>openShop();
-$('shopClose').onclick=()=>$('shop').hidden=true;
 soundIcon();
 window.addEventListener('resize',()=>{fitCanvas();layout();render()});
 document.addEventListener('contextmenu',e=>e.preventDefault());

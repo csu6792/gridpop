@@ -214,6 +214,29 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(72,156,220,.28),transpare
 .card{background:linear-gradient(155deg,#28547b,#102c4c 62%,#091c34);border:1px solid rgba(190,229,255,.22);box-shadow:0 26px 65px rgba(0,0,0,.62),inset 0 2px 0 rgba(255,255,255,.18)}
 .pbtn{background:linear-gradient(180deg,#b8f4ff,#59c6df 55%,#2787b2);color:#082c43;box-shadow:0 5px 0 #155675,inset 0 2px 0 rgba(255,255,255,.65),0 9px 18px rgba(0,0,0,.25)}
 .sbtn{background:linear-gradient(145deg,rgba(160,213,244,.2),rgba(39,87,126,.3));border:1px solid rgba(190,229,255,.12)}
+
+/* 外觀商店與動態方塊造型 */
+.shop-card{width:min(92vw,390px);max-height:88vh;overflow:auto}
+.skin-option{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;margin:10px 0;border:1px solid rgba(220,240,255,.17);border-radius:15px;background:rgba(5,22,40,.32)}
+.skin-preview{width:58px;height:58px;flex:0 0 58px;display:grid;grid-template-columns:repeat(2,22px);grid-template-rows:repeat(2,22px);gap:3px;align-content:center;justify-content:center}
+.skin-preview i{display:block;border-radius:5px;background:linear-gradient(145deg,#fff9,transparent 38%),#00cfe8;box-shadow:inset 0 2px 0 #fff8,inset 0 -3px 0 #0004,0 3px 6px #0006}
+.classic-preview i:nth-child(2){background:#f0e000}.classic-preview i:nth-child(3){background:#a000f0}.classic-preview i:nth-child(4){background:#00d840}
+.animated-preview i{background:linear-gradient(135deg,#00eaff,#8b35ff,#ff4fd8,#00f0a0);background-size:260% 260%;animation:aurora-flow 2.2s linear infinite;box-shadow:0 0 10px #54eaff,inset 0 2px 0 #fff}
+.skin-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.skin-info b{font-size:15px}.skin-info small{font-size:12px;color:var(--muted)}.skin-info strong{font-size:13px;color:#ffe17b}
+.skin-action{width:auto!important;min-width:72px;margin:0!important;padding:9px 10px!important;font-size:13px!important}
+.skin-message{min-height:20px;font-size:13px;color:#ffe17b;margin:8px 0}
+@keyframes aurora-flow{0%{background-position:0% 50%;filter:hue-rotate(0deg) brightness(1)}50%{background-position:100% 50%;filter:hue-rotate(80deg) brightness(1.35)}100%{background-position:0% 50%;filter:hue-rotate(180deg) brightness(1)}}
+html.skin-aurora .cell.filled,html.skin-aurora .blk{
+  background:linear-gradient(135deg,rgba(255,255,255,.65),transparent 34%),linear-gradient(120deg,#00eaff,#7654ff,#ff4fc8,#00e7a0,#00eaff)!important;
+  background-size:100% 100%,300% 300%!important;
+  animation:aurora-flow 3.4s ease-in-out infinite;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #10103b66,0 0 9px #62eaffaa,0 4px 0 #332a77,0 7px 12px #0007!important;
+}
+html.skin-aurora .cell.ghost{animation:aurora-flow 2s linear infinite,ghost-pulse 1s ease-in-out infinite alternate}
+@keyframes ghost-pulse{from{filter:brightness(1.1)}to{filter:brightness(1.55)}}
+
 </style>
 
 </head>
@@ -347,11 +370,21 @@ body{background:radial-gradient(ellipse at 50% 5%,rgba(72,156,220,.28),transpare
   <button class="sbtn" id="askNo">繼續玩</button>
 </div></div>
 
-<div class="modal" id="shop" hidden><div class="card">
-  <h2>商店</h2>
-  <div class="big" id="shopCoins" style="font-size:42px;margin:12px 0">0</div>
-  <p style="margin:0 0 8px">金幣</p>
-  <p style="color:var(--muted);font-size:15px;margin:16px 0 8px">準備中</p>
+<div class="modal" id="shop" hidden><div class="card shop-card">
+  <h2>方塊外觀商店</h2>
+  <div class="big" id="shopCoins" style="font-size:34px;margin:8px 0">0</div>
+  <p style="margin:0 0 12px">🪙 金幣</p>
+  <div class="skin-option">
+    <div class="skin-preview classic-preview"><i></i><i></i><i></i><i></i></div>
+    <div class="skin-info"><b>經典立體外觀</b><small>原始預設款式</small></div>
+    <button class="sbtn skin-action" id="skinDefault">使用</button>
+  </div>
+  <div class="skin-option">
+    <div class="skin-preview animated-preview"><i></i><i></i><i></i><i></i></div>
+    <div class="skin-info"><b>✨ 極光流光外觀</b><small>會流動變色、閃耀發光</small><strong>🪙 1,000</strong></div>
+    <button class="pbtn skin-action" id="skinAnimated">購買</button>
+  </div>
+  <p id="skinMessage" class="skin-message" aria-live="polite"></p>
   <button class="sbtn" id="shopClose">關閉</button>
 </div></div>
 <div class="modal" id="start" hidden>
@@ -467,14 +500,14 @@ const PRAISE=['','','不錯！','太棒了！','超神！','無法置信！'];
 
 const $=id=>document.getElementById(id);
 const boardEl=$('board'),fx=$('fx'),trayEl=$('tray'),scoreEl=$('score'),bestEl=$('best'),comboEl=$('combo');
-let grid,tray,score,best=0,combo,since,over,shown=0,coins=0,totalEarned=0;
+let grid,tray,score,best=0,combo,since,over,shown=0,coins=0,totalEarned=0,ownedAurora=false,activeSkin='classic';
 let pitch=40,cell=37,PAD=8,mini=20,miniCell=18;
 const cells=[];const clearing=new Map();
 const KEY='gridpop-v1';
 
 // ---------- 存檔 ----------
-function save(){try{localStorage.setItem(KEY,JSON.stringify({grid,tray,score,best,combo,since,over,coins,totalEarned}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){best=d.best||0;coins=d.coins||0;totalEarned=d.totalEarned||0;if(Array.isArray(d.grid)&&d.grid.length===N*N&&!d.over&&d.tray&&d.tray.some(Boolean)){grid=d.grid;tray=d.tray;score=d.score||0;combo=d.combo||0;since=d.since||0;over=false;return true}}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({grid,tray,score,best,combo,since,over,coins,totalEarned,ownedAurora,activeSkin}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){best=d.best||0;coins=d.coins||0;totalEarned=d.totalEarned||0;ownedAurora=!!d.ownedAurora;activeSkin=(d.activeSkin==='aurora'&&ownedAurora)?'aurora':'classic';if(Array.isArray(d.grid)&&d.grid.length===N*N&&!d.over&&d.tray&&d.tray.some(Boolean)){grid=d.grid;tray=d.tray;score=d.score||0;combo=d.combo||0;since=d.since||0;over=false;return true}}}catch(e){}return false}
 
 // ---------- 規則 ----------
 const idx=(r,c)=>r*N+c;
@@ -906,12 +939,33 @@ const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function soundIcon(){$('btnSound').innerHTML=soundOn?ICON_ON:ICON_OFF}
 $('btnSound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('gridpop-sound',soundOn?'1':'0')}catch(e){}
+function applySkin(){
+  document.documentElement.classList.toggle('skin-aurora',activeSkin==='aurora');
+}
+function refreshShop(){
+  $('shopCoins').textContent=coins.toLocaleString('zh-TW');
+  $('skinDefault').textContent=activeSkin==='classic'?'使用中':'切回預設';
+  $('skinDefault').disabled=activeSkin==='classic';
+  $('skinAnimated').textContent=ownedAurora?(activeSkin==='aurora'?'使用中':'裝備外觀'):'購買 1,000';
+  $('skinAnimated').disabled=ownedAurora&&activeSkin==='aurora';
+  $('skinMessage').textContent=ownedAurora?'已解鎖極光流光外觀，可隨時切換。':'解鎖後永久擁有，可隨時切換回預設外觀。';
+}
 function openShop(){
-  $('shopCoins').textContent=coins;
+  refreshShop();
   $('shop').hidden=false;
 }
 $('btnShop').onclick=()=>openShop();
 $('shopClose').onclick=()=>$('shop').hidden=true;
+$('skinDefault').onclick=()=>{
+  activeSkin='classic';applySkin();save();refreshShop();
+};
+$('skinAnimated').onclick=()=>{
+  if(!ownedAurora){
+    if(coins<1000){$('skinMessage').textContent='金幣不足，還差 '+(1000-coins).toLocaleString('zh-TW')+' 枚！';return;}
+    coins-=1000;ownedAurora=true;
+  }
+  activeSkin='aurora';applySkin();save();refreshShop();
+};
 soundIcon();if(soundOn){initAudio();chimeSnd()}};
 
 // ---------- 開局 ----------
@@ -957,6 +1011,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 // 開始畫面：用使用者手勢解鎖 AudioContext（解決瀏覽器自動播放政策）
 function showStart(){
   const hasSave=load();
+  applySkin();
   if(hasSave){
     layout();render();setScore();setCombo();
   }else{

@@ -275,6 +275,14 @@ html.skin-aurora .blk::after,
   -webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.2) 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.2) 100%);
   will-change:opacity;animation:aurora-breathe 3.4s ease-in-out infinite;animation-delay:var(--pw,0s);
 }
+/* 消除 / combo 時關閉極光的持續動畫與外發光，減少同時重繪造成的卡頓 */
+html.skin-aurora .cell.filled.clr{
+  box-shadow:inset 0 0 0 1px rgba(220,255,240,.6) !important;
+  background:color-mix(in srgb,var(--b) 70%,#d8fff0) !important;
+  will-change:transform,opacity;
+}
+html.skin-aurora .cell.filled.clr::before,
+html.skin-aurora .cell.filled.clr::after{animation:none !important;content:none !important}
 html.skin-aurora .cell.ghost{
   box-shadow:inset 0 0 0 2px rgba(190,255,235,.7),0 0 calc(var(--s)*.5) color-mix(in srgb,var(--b) 70%,#7dffd0) !important;
 }
@@ -828,7 +836,7 @@ function tick(){
     pctx.fillStyle=p.col;
     pctx.save();pctx.translate(p.x,p.y);pctx.rotate(p.r);
     if(p.star){
-      pctx.shadowColor=p.col;pctx.shadowBlur=14;
+      if(parts.length<220){pctx.shadowColor=p.col;pctx.shadowBlur=8}
       pctx.beginPath();
       for(let i=0;i<8;i++){const rr=i%2?s*.34:s*1.35,a=i*Math.PI/4;pctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
       pctx.closePath();pctx.fill();
